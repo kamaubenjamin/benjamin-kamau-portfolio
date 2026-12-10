@@ -1,0 +1,79 @@
+name: Website health
+
+on:
+  schedule:
+    - cron: '17 6 * * 1'
+  workflow_dispatch:
+  pull_request:
+    branches: [main]
+    paths:
+      - '.github/workflows/website-health.yml'
+      - '.github/workflows/website-uptime.yml'
+      - 'scripts/maintenance/**'
+
+permissions:
+  contents: read
+
+jobs:
+  cadence:
+    runs-on: ubuntu-24.04
+    outputs:
+      due: ${{ steps.cadence.outputs.due }}
+    steps:
+      - id: cadence
+        env:
+          EVENT: ${{ github.event_name }}
+        # Continuous 14-day intervals anchored to Monday December 14, 2026 UTC.
+        run: |
+          today=$(date -u +%s)
+          anchor=$(date -u -d '2026-12-14' +%s)
+          days=$(( (today - anchor) / 86400 ))
+          if [[ "$EVENT" != schedule ]] || (( (days % 14 + 14) % 14 < 7 )); then
+            echo 'due=true' >> "$GITHUB_OUTPUT"
+          else
+            echo 'due=false' >> "$GITHUB_OUTPUT"
+          fi
+
+  health:
+    needs: cadence
+    if: needs.cadence.outputs.due == 'true'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 35
+    env:
+      NEXT_TELEMETRY_DISABLED: '1'
+      PYTHONDONTWRITEBYTECODE: '1'
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+      - name: Install exact npm version from repository policy
+        continue-on-error: true
+        run: npm install --global "$(node -p 'require("./package.json").packageManager')" --no-audit --no-fund
+      - uses: actions/setup-python@v5
+        with:
+          python-version: '3.12'
+      - name: Install Chromium smoke dependencies
+        id: chromium
+        continue-on-error: true
+        run: |
+          python -m pip install playwright==1.59.0
+          python -m playwright install --with-deps chromium
+      - name: Run preventive maintenance checks
+        env:
+          BROWSER_SETUP: ${{ steps.chromium.outcome }}
+          HEALTH_REPORT_DIR: ${{ runner.temp }}/maintenance-report
+        run: python -u scripts/maintenance/health.py
+      - name: Validate alert transitions offline
+        if: always()
+        run: python -m unittest discover -s scripts/maintenance
+      - name: Publish business report and JSON
+        if: always()
+        uses: actions/upload-artifact@v4
+        with:
+          name: website-health
+          path: ${{ runner.temp }}/maintenance-report
+          if-no-files-found: error
+          retention-days: 30
