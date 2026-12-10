@@ -5,7 +5,7 @@ import { SectionWrapper } from "@/components/ui/SectionWrapper";
 import { Button } from "@/components/ui/Button";
 import { Badge } from "@/components/ui/Badge";
 import { Card } from "@/components/ui/Card";
-import { projects } from "@/data/projects";
+import { projectCaseStudies } from "@/data/projects";
 import { ArrowLeft, ExternalLink, GitBranch } from "lucide-react";
 
 interface Props {
@@ -13,14 +13,14 @@ interface Props {
 }
 
 export async function generateStaticParams() {
-  return projects.map((project) => ({
+  return projectCaseStudies.map((project) => ({
     slug: project.slug,
   }));
 }
 
 export async function generateMetadata({ params }: Props): Promise<Metadata> {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const project = projectCaseStudies.find((p) => p.slug === slug);
 
   if (!project) {
     notFound();
@@ -35,7 +35,7 @@ export async function generateMetadata({ params }: Props): Promise<Metadata> {
 
 export default async function ProjectPage({ params }: Props) {
   const { slug } = await params;
-  const project = projects.find((p) => p.slug === slug);
+  const project = projectCaseStudies.find((p) => p.slug === slug);
 
   if (!project) {
     notFound();

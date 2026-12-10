@@ -91,11 +91,11 @@ const projectDisplayOrder = new Map([
   ["quoteflows", 7],
   ["essiedo-catalogue-pilot", 8],
   ["home-health-operations-demo", 9],
-  ["pair-and-place-website-operations", 10],
+  ["slim-t-artist-website", 10],
   ["flow-sync", 11],
 ]);
 
-export const projects: Project[] = ([
+const allProjects: Project[] = ([
   {
     slug: "benkai-hospitality",
     title: "BenKai Hospitality",
@@ -530,6 +530,64 @@ export const projects: Project[] = ([
     featured: false,
   },
   {
+    slug: "slim-t-artist-website",
+    title: "Slim T — Artist & Music Website",
+    category: "Artist Websites & Digital Platforms",
+    status: "Production Deployed",
+    statusVariant: "emerald",
+    shortDescription:
+      "Custom artist website for music, video, releases and booking enquiries, with protected content administration and a private merchandise preview.",
+    cardDescription:
+      "Production-deployed musician website with music and video integration, releases, booking enquiries and a protected artist administration workspace.",
+    overview:
+      "A custom public website for Slim T that brings music, videos, releases, artist information, social links and booking enquiries into a single branded digital presence. The artist administration workspace supports content updates without requiring changes to the public site code.",
+    problem:
+      "Artists need a central, branded destination for their work and booking enquiries rather than relying solely on scattered social profiles and streaming links.",
+    solution:
+      "BenKai Systems designed and built a responsive artist website with integrated YouTube playback, release presentation, booking enquiries, social links and protected content management. A separate merchandise feature has been developed for controlled private preview.",
+    architecture:
+      "The site uses Cloudflare Workers for hosting and application logic, D1 for structured content, R2 for media storage and Cloudflare Access to protect administration.",
+    publicCapabilities: [
+      "Responsive branded artist website",
+      "Music, YouTube videos and release presentation",
+      "Booking enquiry form and social links",
+      "Protected artist content administration",
+      "Private merchandise management and gallery preview",
+    ],
+    capabilities: [
+      "Responsive branded artist website",
+      "Music, YouTube videos and release presentation",
+      "Booking enquiry form and social links",
+      "Protected content administration",
+      "Private merchandise product editing, variants, pricing and image galleries",
+    ],
+    technologies: ["TypeScript", "Cloudflare Workers", "Cloudflare D1", "Cloudflare R2", "Cloudflare Access"],
+    currentStatus:
+      "The public artist website is production-deployed. The merchandise administration and gallery have been validated in private preview; the public merchandise storefront remains disabled pending separate activation. Final client handover is not claimed.",
+    currentStatusDetails: [
+      "Public website deployed; final client closure remains pending",
+      "Merchandise storefront and its public API remain disabled",
+      "No completed sale, booking, revenue, adoption or measured business impact is claimed",
+    ],
+    role: "BenKai Systems designed, implemented and deployed the website and its protected administration workflows.",
+    callToAction: "Need a branded website for your music, creative work or business? Talk to BenKai Systems about your requirements.",
+    claimsNotToMake: [
+      "No publicly available merchandise storefront or live commerce claim",
+      "No completed client handover, paid adoption, sales, booking or revenue claim",
+      "Do not expose private administration links, credentials or storage configuration",
+    ],
+    repositoryStatus: "Source repository is not advertised.",
+    links: [
+      {
+        url: "https://slimt.benkaisystems.co.ke/",
+        label: "Visit Live Website",
+        kind: "website",
+        primary: true,
+      },
+    ],
+    featured: false,
+  },
+  {
     slug: "pair-and-place-website-operations",
     title: "Pair and Place Website Operations",
     category: "Web Operations & Support",
@@ -691,10 +749,10 @@ export const projects: Project[] = ([
     slug: "gymbolt-gym-management-system",
     title: "GymBolt Management System",
     category: "Gym Operations & Member Management Platform",
-    status: "Demo Available",
+    status: "Pilot-oriented release candidate",
     statusVariant: "lime",
     shortDescription:
-      "Gym operations platform for membership, payments, attendance, sessions and lockers, with a public demo available while its operational pilot environment is paused.",
+      "Gym operations platform for membership, payments, attendance, sessions and lockers, with a separately hosted public demo and a previously deployed controlled pilot.",
     publicCapabilities: [
       "Member records and billing history",
       "Attendance and session tracking",
@@ -703,11 +761,11 @@ export const projects: Project[] = ([
       "Staff permissions and member self-service",
     ],
     cardDescription:
-      "Gym operations platform shaped by receptionist feedback. Public demo available; operational pilot environment temporarily paused.",
+      "Gym operations platform shaped by receptionist feedback, with a hosted public demo and a previously deployed controlled pilot. Pilot reactivation is not yet verified.",
     featuredDescription:
-      "Membership, billing, attendance and locker workflows demonstrated in an isolated public GymBolt environment.",
+      "Membership, billing, attendance and locker workflows in a hosted public demo, with prior controlled-pilot deployment experience.",
     positioning:
-      "Public demo available · Operational pilot environment temporarily paused.",
+      "Hosted public demo · Previously deployed controlled pilot · Reactivation unverified.",
     valueProposition:
       "Role-based Admin, Staff and Member experiences backed by Supabase Auth, PostgreSQL/RLS and a responsive SaaS interface for real gym workflow validation.",
     overview:
@@ -715,7 +773,7 @@ export const projects: Project[] = ([
     problem:
       "Gym operators need membership, attendance, billing, sessions, lockers and operational finance records to remain consistent while protecting member privacy. Disconnected tools and manual workflows can create unclear entitlement state, billing inconsistencies, weak attendance controls and fragmented member service.",
     solution:
-      "GymBolt centralizes Admin, Staff and Member workflows while keeping billing/payment as the source of truth for membership and service access. Strict RLS/privacy boundaries, controlled hosted migrations, backups, integrity checks and isolated QA data support safe iteration during active pilot use.",
+      "GymBolt centralizes Admin, Staff and Member workflows while keeping billing/payment as the source of truth for membership and service access. Strict RLS/privacy boundaries, controlled hosted migrations, backups, integrity checks and isolated QA data supported safe iteration during the previously validated pilot.",
     solutionDetails: [
       "Admin / Staff / Member role separation with role-aware navigation and access",
       "Governed invoice to exact payment to membership transition lifecycle",
@@ -791,7 +849,7 @@ export const projects: Project[] = ([
       {
         title: "Engineering Quality & Pilot-Safe Iteration",
         description:
-          "The hosted pilot is supported by migration discipline, live-data backup procedures, integrity checks and isolated QA data so the system can evolve while real workflows are validated.",
+          "The previously hosted pilot used migration discipline, live-data backup procedures, integrity checks and isolated QA data to support safe workflow validation.",
         details: [
           "A permanently isolated QA member and test-data path support regression testing in the hosted environment without mixing test activity with pilot member records",
           "Role/privacy boundaries are preserved for QA and pilot data",
@@ -803,9 +861,9 @@ export const projects: Project[] = ([
       {
         title: "Deployment & Access Model",
         description:
-          "A controlled live pilot was previously validated at Lock & Load Gym. The operational environment is currently paused; the separate public demo is available. This is not a commercial rollout or production-scale SaaS.",
+          "A controlled pilot was previously deployed and validated. The separate public demo was deployed and verified using synthetic records. The last documented operational environment was paused; current reactivation and production acceptance are not verified.",
         details: [
-          "Previously deployed pilot environment (currently paused): https://gymbolt-lock-load-gym.pages.dev",
+          "Previously deployed operational pilot; current reactivation is not verified",
           "Source repository remains private and no public repository CTA is exposed",
           "No multiple-gym adoption, revenue, impact metrics or commercial-scale claims are made",
         ],
@@ -816,7 +874,7 @@ export const projects: Project[] = ([
     architectureDetails: [
       "Admin, Staff and Member roles have separated navigation, permissions and record visibility",
       "Transactional/RPC-backed operations are used where authoritative membership, payment and entitlement transitions require consistency",
-      "Backups, migration replay/validation and integrity checks support controlled hosted changes during the active pilot",
+      "Backups, migration replay/validation and integrity checks supported controlled hosted changes during the previously validated pilot",
     ],
     capabilities: [
       "Admin / Staff / Member role separation with RLS privacy boundaries",
@@ -852,13 +910,13 @@ export const projects: Project[] = ([
     ],
     cardTechnologies: ["React", "TypeScript", "Supabase", "PostgreSQL", "RLS", "Cloudflare Pages"],
     verifiedOutcomes: [
-      "Previously validated operational pilot; isolated demo currently available",
+      "Previously deployed and validated controlled pilot; separately deployed public demo",
       "Hosted Admin, Staff and Member experiences backed by Supabase Auth and PostgreSQL/RLS",
       "Pilot-safe iteration supported by backups, migration validation, integrity checks and isolated QA records",
     ],
     currentStatusHeading: "Current Status & Limitations",
     currentStatus:
-      "The isolated public GymBolt demo is enabled for evaluation. Its separate production/pilot environment is intentionally paused while free-tier Supabase resources are allocated across projects. Pilot workflows were previously validated; a live pilot requires reactivation.",
+      "GymBolt has a separately deployed public demo and previously deployed controlled-pilot workflows. The last documented operational pilot environment was paused. A subsequent production reactivation or commercial release has not been verified.",
     currentStatusDetails: [
       "Production M-Pesa is not active",
       "Receipt-email delivery is intentionally disabled",
@@ -866,10 +924,10 @@ export const projects: Project[] = ([
       "Member self-service QR attendance and access-control hardware integration are not claimed",
       "No multiple paying gyms, broad rollout, customer revenue, adoption metrics or measured business impact is claimed",
       "Not presented as a completed commercial product or production-scale SaaS",
-      "Production/pilot backend currently paused; isolated public demo available",
+      "Last documented operational pilot backend was paused; reactivation remains unverified",
     ],
     roadmap:
-      "Resume operational pilot validation when its production environment is reactivated, then continue receptionist-led improvements and release checks.",
+      "Verify operational pilot reactivation and acceptance before representing GymBolt as production-deployed, then continue receptionist-led improvements and release checks.",
     roadmapDetails: [
       "Continue validating real membership, attendance, billing, locker and member-portal workflows",
       "Maintain backup, migration replay/validation and data-integrity discipline during hosted changes",
@@ -893,11 +951,6 @@ export const projects: Project[] = ([
         label: "View Live Demo",
         kind: "preview",
         primary: true,
-      },
-      {
-        url: "https://gymbolt-lock-load-gym.pages.dev",
-        label: "Production / Pilot (Paused)",
-        kind: "website",
       },
     ],
     featured: true,
@@ -1485,3 +1538,8 @@ export const projects: Project[] = ([
     (projectDisplayOrder.get(a.slug) ?? Number.MAX_SAFE_INTEGER) -
     (projectDisplayOrder.get(b.slug) ?? Number.MAX_SAFE_INTEGER),
 );
+
+
+// Retain historical case-study URLs without promoting archived work in Selected Work or the assistant.
+export const projectCaseStudies: Project[] = allProjects;
+export const projects: Project[] = allProjects.filter((project) => project.slug !== "pair-and-place-website-operations");

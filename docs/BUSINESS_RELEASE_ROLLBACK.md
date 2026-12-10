@@ -24,6 +24,37 @@ For GitHub/Cloudflare build automation, install dependencies with `npm ci` and u
 authentication through the deployment platform's encrypted secrets, never Git.
 This repository change does not enable an automatic build integration or deploy.
 
+### Toolchain and release evidence
+
+Use the exact Node.js version in `.node-version` and the bundled npm version
+declared in `package.json`. Check `node --version` and `npm --version` before
+`npm ci`; use the same pair in the isolated validation workflow. Do not use
+`npm install` as a fallback when a clean install fails. Review proposed lockfile
+changes and run both `npm audit` and `npm audit --omit=dev`.
+
+Before an approved deployment, confirm the clean checkout's full `git rev-parse
+HEAD` and tree ID (`git rev-parse HEAD^{tree}`) against the approved final commit.
+Record them with the PR, validation run, UTC time, account and Worker before
+running the guarded business release command. Preserve the deployment output
+and immediately capture authenticated `wrangler deployments status --config
+wrangler.business.jsonc --json` and `wrangler versions view <version-id> --config
+wrangler.business.jsonc --json`. In the approved release record, associate the
+exact SHA and tree with the resulting deployment ID, version ID and traffic
+split, the previously active and retrievable rollback version, and hosted smoke
+results. Store sanitized evidence only. Do not pass arbitrary flags to the
+guarded deployment command; the record is the SHA-to-deployment mapping.
+
+### December 10, 2026 pre-PR #10 checkpoint
+
+Deployment `182fb099-d7ff-465a-b58e-80590bff546f` serves version
+`1d5ae356-100d-40a6-ad77-3d8de9148a05` (v15) at 100%. That retrievable version is
+the immediate rollback target for a future PR #10 release, subject to rechecking
+at approval. The previous version `740efa4c-5673-4b8f-a45e-08d0d352d5ff` (v14)
+is also retrievable. The Wrangler upload log and hosted QuoteFlows content are
+consistent with the expected pre-PR #10 tree, but neither the log, the Worker
+metadata, nor GitHub deployment history attests to an exact v15 source SHA.
+Treat historic provenance as unverified rather than backfilling an assumed SHA.
+
 The Web3Forms identifier in `cf:business:build` is intentionally public: it is
 embedded in the browser bundle and matches the business site's existing form.
 It is not a Cloudflare API token or the Gemini runtime secret.

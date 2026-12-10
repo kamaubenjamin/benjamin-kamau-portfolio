@@ -18,6 +18,10 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
       link.label === "Live Pilot" ||
       (project.slug === "quoteflows" && link.kind === "website" && link.label === "Open QuoteFlows"),
   );
+  const liveWebsite = project.slug === "slim-t-artist-website"
+    ? project.links?.find((link) => link.kind === "website" && link.label === "Visit Live Website")
+    : undefined;
+  const externalLink = liveDemo ?? liveWebsite;
 
   return (
     <Card as="article" className="flex h-full flex-col border-t-[color:rgba(99,242,159,.2)] p-6 sm:p-7">
@@ -51,15 +55,15 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
         </div>
         <span className="mt-5 inline-flex items-center text-sm font-semibold text-[var(--color-emerald)]">View case study →</span>
       </Link>
-      {liveDemo && (
+      {externalLink && (
         <a
-          href={liveDemo.url}
-          data-benkai-project-demo={project.slug}
+          href={externalLink.url}
+          data-benkai-project-demo={liveDemo ? project.slug : undefined}
           target="_blank"
           rel="noopener noreferrer"
           className="mt-4 w-fit rounded text-sm font-medium text-[var(--color-emerald)] hover:text-[var(--color-emerald-light)] focus-visible:outline-none focus-visible:ring-2 focus-visible:ring-[var(--color-emerald)]"
         >
-          {liveDemo.label} →
+          {externalLink.label} →
         </a>
       )}
     </Card>

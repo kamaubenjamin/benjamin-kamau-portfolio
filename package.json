@@ -2,6 +2,11 @@
   "name": "benjamin-kamau-portfolio",
   "version": "0.1.0",
   "private": true,
+  "packageManager": "npm@11.21.3",
+  "engines": {
+    "node": "24.24.0",
+    "npm": "11.21.3"
+  },
   "scripts": {
     "dev": "next dev",
     "build": "next build",
@@ -38,6 +43,6 @@
     "eslint-config-next": "16.4.6",
     "tailwindcss": "^4",
     "typescript": "^5",
-    "wrangler": "4.153.0"
+    "wrangler": "4.171.0"
   }
 }
