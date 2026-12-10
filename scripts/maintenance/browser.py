@@ -105,9 +105,10 @@ def check(browser, width, theme):
             assert page.evaluate("document.documentElement.scrollWidth <= innerWidth"), "Horizontal overflow"
 
         navigate("/projects")
-        assert page.evaluate("document.documentElement.dataset.theme || 'dark'") == theme
+        page.wait_for_function("theme => (document.documentElement.dataset.theme || 'dark') === theme", arg=theme)
         cards = page.locator('article:has(a[href^="/projects/"])')
-        assert cards.count() and not cards.locator(f'a[href="{HISTORICAL}"]').count()
+        expect(cards.first).to_be_visible()
+        expect(cards.locator(f'a[href="{HISTORICAL}"]')).to_have_count(0)
         expect(cards.get_by_role("link", name=re.compile("Open QuoteFlows"))).to_have_attribute("href", DEMOS["QuoteFlows"])
         open_demo(cards.locator(f'a[href="{DEMOS["Slim T"]}"]'), "Slim T")
         assert not events("project_demo_click"), "Slim T website click was classified as a demo"
@@ -117,7 +118,7 @@ def check(browser, width, theme):
         page.go_back()
         expect(page).to_have_url(SITE + "/projects")
         open_demo(cards.locator(f'a[href^="{DEMOS["GymBolt"]}"]'), "GymBolt")
-        assert any(event.get("project_slug") == GYM.rsplit("/", 1)[-1] for event in events("project_demo_click"))
+        page.wait_for_function("slug => window.dataLayer.some(e => e[0] === 'event' && e[1] === 'project_demo_click' && e[2]?.project_slug === slug)", arg=GYM.rsplit("/", 1)[-1])
         cards.locator(f'a[href="{GYM}"]').click()
         expect(page).to_have_url(SITE + GYM)
         expect(page.locator("main")).to_contain_text("GymBolt")
@@ -126,7 +127,7 @@ def check(browser, width, theme):
         page.locator("#benkai-assistant-input").fill(PROMPT)
         with page.expect_response(lambda response: response.url == SITE + "/api/chat") as result:
             page.get_by_role("button", name="Send message").click()
-        assert result.value.ok and result.value.json().get("source") == "local_grounded" and chat == [PROMPT]
+        assert result.value.ok and result.value.json().get("source") == "local_grounded" and chat == [PROMPT], "Assistant did not return one grounded answer"
         message = result.value.json()["message"]
         assert "Slim T" in message
         expect(page.get_by_text("The selected work includes:", exact=False).last).to_be_visible()
@@ -148,8 +149,9 @@ def check(browser, width, theme):
         success = True
         submit.click()
         expect(page.get_by_text(re.compile("Your message has been sent"))).to_be_visible()
+        page.wait_for_function("window.dataLayer.filter(e => e[0] === 'event' && e[1] === 'generate_lead').length === 1")
         leads = events("generate_lead")
-        assert len(posts) == 2 and len(leads) == 1 and "qa@example.test" not in str(leads)
+        assert len(posts) == 2 and len(leads) == 1 and "qa@example.test" not in str(leads), "Expected two intercepted contact attempts and one anonymous lead event"
         assert not errors and not broken, f"Browser errors: {errors}; HTTP errors: {broken}"
         assert any(path.startswith("/projects") and status == 200 and "text/html" not in mime
                    for path, status, mime in rsc), "Project prefetch/client navigation response missing"

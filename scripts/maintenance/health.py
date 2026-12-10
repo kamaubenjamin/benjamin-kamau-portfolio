@@ -4,6 +4,7 @@ import json
 import os
 import shutil
 import subprocess
+import traceback
 from datetime import datetime, timezone
 from pathlib import Path
 
@@ -45,7 +46,9 @@ def main():
         try:
             row = {"status": "pass", "detail": check()}
         except Exception as error:
-            row = {"status": "fail", "detail": " ".join(f"{type(error).__name__}: {error}".split())[:500]}
+            frame = traceback.extract_tb(error.__traceback__)[-1]
+            location = f"{Path(frame.filename).name}:{frame.lineno}"
+            row = {"status": "fail", "detail": " ".join(f"{location} {type(error).__name__}: {error}".split())[:500]}
         results.append(dict(row, name=name, severity=severity, impact=impact, action=action))
         print(f"{row['status'].upper()} {name}: {row['detail']}", flush=True)
         return row['status'] == 'pass'
