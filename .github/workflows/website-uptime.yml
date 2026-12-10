@@ -1,0 +1,35 @@
+name: Website uptime
+
+on:
+  schedule:
+    - cron: '23 * * * *'
+  workflow_dispatch:
+    inputs:
+      notification_drill:
+        description: 'Open and close a TEST ONLY issue to verify failure/recovery notifications'
+        type: boolean
+        default: false
+
+permissions:
+  contents: read
+  issues: write
+
+concurrency:
+  group: benkai-website-uptime
+  cancel-in-progress: false
+
+jobs:
+  probe:
+    if: github.ref == 'refs/heads/main'
+    runs-on: ubuntu-24.04
+    timeout-minutes: 4
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          persist-credentials: false
+      - name: Check HTTPS and publish changes in availability
+        env:
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          MODE: ${{ inputs.notification_drill && 'drill' || 'monitor' }}
+          PYTHONDONTWRITEBYTECODE: '1'
+        run: python3 -u scripts/maintenance/uptime.py --mode "$MODE"
