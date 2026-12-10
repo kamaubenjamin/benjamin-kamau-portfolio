@@ -36,7 +36,7 @@ function projectAnswer(project: Project): LocalChatAnswer {
 function gymBoltAnswer(): LocalChatAnswer {
   const project = findProject("gymbolt-gym-management-system");
   return {
-    message: `GymBolt helps manage the everyday work of a gym in one place. It brings together memberships and payments, attendance, sessions and services, lockers, and a self-service Member Portal.\n\nIt is a ${project.status.toLowerCase()} at Lock & Load Gym. That means it is being tested in real reception workflows, not presented as fully adopted or as a large commercial rollout. The product is being improved from actual receptionist feedback.\n\nYou can ask about a specific area such as billing, attendance, mobile use, or how access is protected.`,
+    message: `GymBolt helps manage the everyday work of a gym in one place. It brings together memberships and payments, attendance, sessions and services, lockers, and a self-service Member Portal.\n\n${project.currentStatus ?? project.status}\n\nYou can ask about a specific area such as billing, attendance, mobile use, or how access is protected.`,
     projectSlug: project.slug,
   };
 }
@@ -89,6 +89,7 @@ export function getLocalChatAnswer(message: string): LocalChatAnswer | null {
   }
 
   const projectIntents: Array<[string[], string]> = [
+    [["tell me about slim t", "what is slim t", "tell me about slim t website", "is slim t live", "tell me about the musician website"], "slim-t-artist-website"],
     [["tell me about spice harvest", "what is spice harvest", "tell me about spice harvest ops"], "spice-harvest-ops"],
     [["tell me about idp", "what is idp", "tell me about the idp"], "intelligent-document-processing-platform"],
     [["tell me about home health", "what is home health", "tell me about home health operations"], "home-health-operations-demo"],
