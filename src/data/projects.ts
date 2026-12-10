@@ -773,7 +773,7 @@ const allProjects: Project[] = ([
     problem:
       "Gym operators need membership, attendance, billing, sessions, lockers and operational finance records to remain consistent while protecting member privacy. Disconnected tools and manual workflows can create unclear entitlement state, billing inconsistencies, weak attendance controls and fragmented member service.",
     solution:
-      "GymBolt centralizes Admin, Staff and Member workflows while keeping billing/payment as the source of truth for membership and service access. Strict RLS/privacy boundaries, controlled hosted migrations, backups, integrity checks and isolated QA data support safe iteration during active pilot use.",
+      "GymBolt centralizes Admin, Staff and Member workflows while keeping billing/payment as the source of truth for membership and service access. Strict RLS/privacy boundaries, controlled hosted migrations, backups, integrity checks and isolated QA data supported safe iteration during the previously validated pilot.",
     solutionDetails: [
       "Admin / Staff / Member role separation with role-aware navigation and access",
       "Governed invoice to exact payment to membership transition lifecycle",
@@ -849,7 +849,7 @@ const allProjects: Project[] = ([
       {
         title: "Engineering Quality & Pilot-Safe Iteration",
         description:
-          "The hosted pilot is supported by migration discipline, live-data backup procedures, integrity checks and isolated QA data so the system can evolve while real workflows are validated.",
+          "The previously hosted pilot used migration discipline, live-data backup procedures, integrity checks and isolated QA data to support safe workflow validation.",
         details: [
           "A permanently isolated QA member and test-data path support regression testing in the hosted environment without mixing test activity with pilot member records",
           "Role/privacy boundaries are preserved for QA and pilot data",
@@ -874,7 +874,7 @@ const allProjects: Project[] = ([
     architectureDetails: [
       "Admin, Staff and Member roles have separated navigation, permissions and record visibility",
       "Transactional/RPC-backed operations are used where authoritative membership, payment and entitlement transitions require consistency",
-      "Backups, migration replay/validation and integrity checks support controlled hosted changes during the active pilot",
+      "Backups, migration replay/validation and integrity checks supported controlled hosted changes during the previously validated pilot",
     ],
     capabilities: [
       "Admin / Staff / Member role separation with RLS privacy boundaries",
