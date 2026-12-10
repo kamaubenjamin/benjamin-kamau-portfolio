@@ -1,0 +1,103 @@
+name: Portfolio PR 10 validation
+on:
+  push:
+    branches: ["validation/portfolio-pr10-remediation"]
+permissions:
+  contents: read
+jobs:
+  validate:
+    runs-on: windows-latest
+    timeout-minutes: 20
+    env:
+      CI: "true"
+      NEXT_TELEMETRY_DISABLED: "1"
+      WRANGLER_SEND_METRICS: "false"
+    steps:
+      - uses: actions/checkout@v4
+        with:
+          ref: "fea29889e023ffd440c03c22bb7fbbc54d44fa5d"
+          persist-credentials: false
+      - uses: actions/setup-node@v4
+        with:
+          node-version-file: .node-version
+          cache: npm
+      - name: Verify checkout and toolchain
+        shell: pwsh
+        run: |
+          $sha = (git rev-parse HEAD).Trim()
+          $node = (node --version).Trim()
+          $npm = (npm --version).Trim()
+          $pkg = Get-Content package.json -Raw | ConvertFrom-Json
+          Write-Host "Candidate $sha; Node $node; npm $npm"
+          if ($sha -ne 'fea29889e023ffd440c03c22bb7fbbc54d44fa5d' -or $node -ne "v$($pkg.engines.node)" -or $npm -ne $pkg.engines.npm) { throw 'Unexpected checkout or toolchain' }
+      - name: Install locked dependencies
+        run: npm ci
+      - name: Lint
+        run: npm run lint
+      - name: RSC and Assistant tests
+        run: node --test scripts/normalize-rsc-export.test.mjs src/lib/chat/provider-response.test.mjs src/lib/chat/reliability.test.mjs
+      - name: Business build
+        run: npm run cf:business:build
+      - name: Typecheck
+        run: npx tsc --noEmit
+      - name: Security audit
+        run: npm audit
+      - name: Production dependency audit
+        run: npm audit --omit=dev
+      - name: RSC normalization idempotence
+        shell: pwsh
+        run: |
+          $before = Get-ChildItem out -Recurse -File | Get-FileHash | ForEach-Object { "$($_.Path) $($_.Hash)" }
+          node scripts/normalize-rsc-export.mjs
+          if ($LASTEXITCODE -ne 0) { throw 'RSC normalization failed' }
+          $after = Get-ChildItem out -Recurse -File | Get-FileHash | ForEach-Object { "$($_.Path) $($_.Hash)" }
+          if (Compare-Object $before $after) { throw 'RSC export changed on second pass' }
+      - name: Static portfolio acceptance
+        shell: pwsh
+        run: |
+          @'
+          const fs = require("node:fs");
+          const assert = require("node:assert/strict");
+          const read = path => fs.readFileSync("out/" + path, "utf8");
+          const list = read("projects.html");
+          const slim = read("projects/slim-t-artist-website.html");
+          const gym = read("projects/gymbolt-gym-management-system.html");
+          const old = read("projects/pair-and-place-website-operations.html");
+          const sitemap = read("sitemap.xml");
+          assert.match(list, /slim-t-artist-website/);
+          assert.doesNotMatch(list, /pair-and-place-website-operations/);
+          assert.match(list, /https:\/\/slimt\.benkaisystems\.co\.ke\//);
+          assert.match(slim, /Production Deployed/);
+          assert.match(slim, /storefront remains disabled/);
+          assert.match(gym, /Pilot-oriented release candidate/);
+          assert.match(gym, /gymbolt-demo\.pages\.dev/);
+          assert.match(old, /Pair and Place/);
+          assert.match(sitemap, /slim-t-artist-website/);
+          assert.doesNotMatch(sitemap, /pair-and-place-website-operations/);
+          console.log("Static portfolio acceptance passed");
+          '@ | node
+      - name: Worker dry run
+        run: npx wrangler deploy --dry-run --config wrangler.business.jsonc --outdir .wrangler-validation
+      - uses: actions/setup-python@v5
+        with:
+          python-version: "3.12"
+      - name: Install browser test dependencies
+        run: python -m pip install playwright==1.59.0
+      - name: Local Workers social and RSC regression
+        shell: pwsh
+        run: |
+          $p = Start-Process -FilePath "cmd.exe" -ArgumentList '/c npx wrangler dev --local --config wrangler.business.jsonc --ip 127.0.0.1 --port 8787' -PassThru -RedirectStandardOutput worker-stdout.log -RedirectStandardError worker-stderr.log
+          try {
+            $ready = $false
+            for ($i=0; $i -lt 60; $i++) {
+              try { if ((Invoke-WebRequest -Uri http://127.0.0.1:8787/ -TimeoutSec 2).StatusCode -eq 200) { $ready = $true; break } } catch {}
+              Start-Sleep -Seconds 2
+            }
+            if (-not $ready) { throw "Local Worker did not start" }
+            python scripts/social-contact.smoke.py http://127.0.0.1:8787
+            if ($LASTEXITCODE -ne 0) { throw "Browser regression failed" }
+          } finally {
+            Get-Content worker-stdout.log -Tail 30 -ErrorAction SilentlyContinue
+            Get-Content worker-stderr.log -Tail 30 -ErrorAction SilentlyContinue
+            taskkill /PID $p.Id /T /F
+          }
