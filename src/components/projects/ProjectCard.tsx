@@ -15,7 +15,8 @@ export function ProjectCard({ project, featured = false }: ProjectCardProps) {
     (link) =>
       link.label === "Live Demo" ||
       link.label === "View Live Demo" ||
-      link.label === "Live Pilot",
+      link.label === "Live Pilot" ||
+      (project.slug === "quoteflows" && link.kind === "website" && link.label === "Open QuoteFlows"),
   );
 
   return (
